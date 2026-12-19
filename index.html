@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transliterasi Lontara BugisA (ANSI) ke Unicode</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter untuk UI & Noto Sans Buginese untuk Output Unicode -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Buginese&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sulsel: {
+                            maroon: '#7F1D1D',
+                            maroonDark: '#5C1414',
+                            gold: '#D97706',
+                            goldLight: '#FDE68A'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Garis aksen emas-marun khas Sulawesi Selatan */
+        .accent-stripe {
+            background: linear-gradient(90deg, #7F1D1D 0%, #D97706 50%, #7F1D1D 100%);
+        }
+        /* Class font input default BugisA (tanpa ditimpa class Tailwind) */
+        .input-font-bugisa {
+            font-family: 'BugisA', 'Bugis A', 'Bugis', monospace;
+        }
+        .input-font-latin {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        /* Font output Unicode */
+        .output-font-unicode {
+            font-family: 'Noto Sans Buginese', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-stone-100 text-stone-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Aksen Atas -->
+    <div class="h-1.5 w-full accent-stripe"></div>
+
+    <!-- Header -->
+    <header class="bg-sulsel-maroon text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+                    Transliterasi Lontara BugisA (ANSI) ke Unicode
+                </h1>
+                <p class="text-xs sm:text-sm text-amber-100/90 mt-1">
+                    Konverter <em>real-time</em> dari tata letak font lama <strong>BugisA (ANSI)</strong> ke standar internasional <strong>Unicode (U+1A00–U+1A1F)</strong>.
+                </p>
+            </div>
+            <div class="inline-flex items-center self-start sm:self-center gap-2 px-3 py-1.5 rounded-full bg-sulsel-maroonDark border border-amber-400/40 text-xs font-medium text-amber-200">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>U+1A00 – U+1A1F</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-6">
+
+        <!-- Notifikasi Toast -->
+        <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-medium shadow-lg border border-sulsel-gold transition-opacity duration-200">
+            Teks berhasil disalin!
+        </div>
+
+        <!-- Panel Konverter (Input & Output) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+            <!-- Kartu Input ANSI (BugisA) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden flex flex-col">
+                <div class="px-4 py-3.5 bg-stone-50 border-b border-stone-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="ansiInput" class="text-sm font-semibold text-sulsel-maroon">
+                            Input BugisA (ANSI)
+                        </label>
+                        <span id="fontStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-sulsel-maroon border border-amber-200">
+                            Font: BugisA (Sistem)
+                        </span>
+                    </div>
+
+                    <!-- Kontrol Font & Aksi Input -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label for="fontFileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-300 text-stone-700 hover:bg-amber-50 hover:border-sulsel-gold transition">
+                            Muat Font (.ttf/.otf)
+                        </label>
+                        <input id="fontFileInput" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden">
+
+                        <button id="toggleFontBtn" type="button" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-300 text-stone-700 hover:bg-amber-50 hover:border-sulsel-gold transition">
+                            Mode: <span id="toggleFontLabel" class="ml-1 font-semibold">BugisA</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 flex-1 flex flex-col">
+                    <textarea
+                        id="ansiInput"
+                        rows="6"
+                        spellcheck="false"
+                        placeholder="Ketik teks ANSI BugisA di sini... Contoh: poel pole ek eN eR."
+                        class="w-full flex-1 min-h-[180px] p-4 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-sulsel-gold focus:border-sulsel-maroon text-2xl leading-relaxed resize-y bg-white text-stone-900 input-font-bugisa"
+                        style="font-family: 'BugisA', 'Bugis A', 'Bugis', monospace;"
+                    ></textarea>
+                    <p id="fontHint" class="text-[11px] text-stone-500 mt-2.5 leading-relaxed">
+                        Default memakai font <strong>BugisA</strong>. Jika belum terpasang di perangkat Anda, klik <strong>Muat Font (.ttf/.otf)</strong> untuk memilih file font lokal.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kartu Output Unicode -->
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden flex flex-col">
+                <div class="px-4 py-3.5 bg-stone-50 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2">
+                    <label for="unicodeOutput" class="text-sm font-semibold text-sulsel-maroon">
+                        Output Unicode (U+1A00–U+1A1F)
+                    </label>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        Noto Sans Buginese
+                    </span>
+                </div>
+
+                <div class="p-4 flex-1 flex flex-col">
+                    <textarea
+                        id="unicodeOutput"
+                        rows="6"
+                        readonly
+                        placeholder="Hasil Unicode akan muncul di sini..."
+                        class="w-full flex-1 min-h-[180px] p-4 rounded-xl border border-stone-200 bg-amber-50/40 text-stone-900 text-3xl sm:text-4xl leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-sulsel-gold output-font-unicode"
+                    ></textarea>
+                    <p class="text-[11px] text-stone-500 mt-2.5 leading-relaxed">
+                        <strong>Aturan e-taling:</strong> <code class="bg-stone-100 px-1 rounded">poel</code> → <span class="output-font-unicode font-semibold">ᨄᨚᨒᨙ</span> (di depan konsonan dibalik), <code class="bg-stone-100 px-1 rounded">pole</code> → <span class="output-font-unicode font-semibold">ᨄᨚᨒᨕᨙ</span> (berdiri sendiri menjadi <span class="output-font-unicode">ᨕᨙ</span>).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Baris Tombol Aksi -->
+        <section class="flex flex-wrap items-center justify-center gap-3">
+            <button id="sampleBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sulsel-gold text-white hover:bg-amber-700 shadow-sm transition active:scale-95">
+                Contoh Teks
+            </button>
+            <button id="copyBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sulsel-maroon text-white hover:bg-sulsel-maroonDark shadow-sm transition active:scale-95">
+                Salin Hasil
+            </button>
+            <button id="clearBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 shadow-sm transition active:scale-95">
+                Hapus
+            </button>
+        </section>
+
+        <!-- Tabel Referensi Interaktif -->
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+            <div class="px-5 py-4 bg-stone-50 border-b border-stone-200">
+                <h2 class="text-base font-bold text-sulsel-maroon">
+                    Tabel Referensi Interaktif (BugisA ANSI vs Unicode)
+                </h2>
+                <p class="text-xs text-stone-600 mt-0.5">
+                    Klik baris mana saja untuk menyisipkan tombol BugisA langsung ke kolom input.
+                </p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead class="bg-stone-100 text-stone-700 text-xs uppercase tracking-wider border-b border-stone-200">
+                        <tr>
+                            <th class="px-4 py-3 font-semibold">Tombol BugisA</th>
+                            <th class="px-4 py-3 font-semibold">Karakter Unicode</th>
+                            <th class="px-4 py-3 font-semibold">Nama</th>
+                            <th class="px-4 py-3 font-semibold">Tombol Microsoft Unicode</th>
+                        </tr>
+                    </thead>
+                    <tbody id="refTableBody" class="divide-y divide-stone-100">
+                        <!-- Diisi otomatis oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 mt-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 text-center text-xs text-stone-500">
+            Transliterasi Lontara BugisA (ANSI) ke Unicode · Standar <span class="font-medium text-sulsel-maroon">U+1A00–U+1A1F</span> · Tanpa <span class="output-font-unicode">᨟</span> (titik <code class="bg-stone-100 px-1 rounded">.</code> = <span class="output-font-unicode">᨞</span> Pallawa).
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Peta konsonan BugisA (ANSI) -> Unicode
+            var CONSONANTS = {
+                k: '\u1A00', // ᨀ KA
+                g: '\u1A01', // ᨁ GA
+                G: '\u1A02', // ᨂ NGA
+                K: '\u1A03', // ᨃ NGKA
+                p: '\u1A04', // ᨄ PA
+                b: '\u1A05', // ᨅ BA
+                m: '\u1A06', // ᨆ MA
+                P: '\u1A07', // ᨇ MPA
+                t: '\u1A08', // ᨈ TA
+                d: '\u1A09', // ᨉ DA
+                n: '\u1A0A', // ᨊ NA
+                R: '\u1A0B', // ᨋ NRA
+                c: '\u1A0C', // ᨌ CA
+                j: '\u1A0D', // ᨍ JA
+                N: '\u1A0E', // ᨎ NYA
+                C: '\u1A0F', // ᨏ NYCA
+                y: '\u1A10', // ᨐ YA
+                r: '\u1A11', // ᨑ RA
+                l: '\u1A12', // ᨒ LA
+                w: '\u1A13', // ᨓ WA
+                s: '\u1A14', // ᨔ SA
+                a: '\u1A15', // ᨕ A
+                h: '\u1A16'  // ᨖ HA
+            };
+
+            // Peta vokal & tanda baca (tanpa ᨟ U+1A1F)
+            var VOWELS_AND_PUNCT = {
+                i: '\u1A17', // ᨗ Vokal I
+                u: '\u1A18', // ᨘ Vokal U
+                o: '\u1A1A', // ᨚ Vokal O
+                E: '\u1A1B', // ᨛ Vokal Ae (Pepet)
+                '.': '\u1A1E' // ᨞ Pallawa
+            };
+
+            // Data tabel referensi interaktif
+            var REFERENCE_DATA = [
+                { bugisA: 'G', unicode: '\u1A02', name: 'NGA (U+1A02)', msKey: 'x' },
+                { bugisA: 'K', unicode: '\u1A03', name: 'NGKA (U+1A03)', msKey: 'f' },
+                { bugisA: 'P', unicode: '\u1A07', name: 'MPA (U+1A07)', msKey: 'M' },
+                { bugisA: 'R', unicode: '\u1A0B', name: 'NRA (U+1A0B)', msKey: 'N' },
+                { bugisA: 'N', unicode: '\u1A0E', name: 'NYA (U+1A0E)', msKey: 'z' },
+                { bugisA: 'C', unicode: '\u1A0F', name: 'NYCA (U+1A0F)', msKey: 'w' },
+                { bugisA: 'w', unicode: '\u1A13', name: 'WA (U+1A13)', msKey: 'v' },
+                { bugisA: 'E', unicode: '\u1A1B', name: 'Vokal Ae / Pepet (U+1A1B)', msKey: 'q' },
+                { bugisA: 'e', unicode: '\u1A19', name: 'Vokal E-taling (U+1A19)', msKey: 'e (setelah konsonan)' },
+                { bugisA: '.', unicode: '\u1A1E', name: 'Pallawa (U+1A1E)', msKey: '.' },
+                { bugisA: 'k', unicode: '\u1A00', name: 'KA (U+1A00)', msKey: 'k' },
+                { bugisA: 'g', unicode: '\u1A01', name: 'GA (U+1A01)', msKey: 'g' },
+                { bugisA: 'p', unicode: '\u1A04', name: 'PA (U+1A04)', msKey: 'p' },
+                { bugisA: 'b', unicode: '\u1A05', name: 'BA (U+1A05)', msKey: 'b' },
+                { bugisA: 'm', unicode: '\u1A06', name: 'MA (U+1A06)', msKey: 'm' },
+                { bugisA: 't', unicode: '\u1A08', name: 'TA (U+1A08)', msKey: 't' },
+                { bugisA: 'd', unicode: '\u1A09', name: 'DA (U+1A09)', msKey: 'd' },
+                { bugisA: 'n', unicode: '\u1A0A', name: 'NA (U+1A0A)', msKey: 'n' },
+                { bugisA: 'c', unicode: '\u1A0C', name: 'CA (U+1A0C)', msKey: 'c' },
+                { bugisA: 'j', unicode: '\u1A0D', name: 'JA (U+1A0D)', msKey: 'j' },
+                { bugisA: 'y', unicode: '\u1A10', name: 'YA (U+1A10)', msKey: 'y' },
+                { bugisA: 'r', unicode: '\u1A11', name: 'RA (U+1A11)', msKey: 'r' },
+                { bugisA: 'l', unicode: '\u1A12', name: 'LA (U+1A12)', msKey: 'l' },
+                { bugisA: 's', unicode: '\u1A14', name: 'SA (U+1A14)', msKey: 's' },
+                { bugisA: 'a', unicode: '\u1A15', name: 'A (U+1A15)', msKey: 'a' },
+                { bugisA: 'h', unicode: '\u1A16', name: 'HA (U+1A16)', msKey: 'h' },
+                { bugisA: 'i', unicode: '\u1A17', name: 'Vokal I (U+1A17)', msKey: 'i' },
+                { bugisA: 'u', unicode: '\u1A18', name: 'Vokal U (U+1A18)', msKey: 'u' },
+                { bugisA: 'o', unicode: '\u1A1A', name: 'Vokal O (U+1A1A)', msKey: 'o' }
+            ];
+
+            // Elemen DOM
+            var ansiInput = document.getElementById('ansiInput');
+            var unicodeOutput = document.getElementById('unicodeOutput');
+            var fontFileInput = document.getElementById('fontFileInput');
+            var toggleFontBtn = document.getElementById('toggleFontBtn');
+            var toggleFontLabel = document.getElementById('toggleFontLabel');
+            var fontStatusBadge = document.getElementById('fontStatusBadge');
+            var fontHint = document.getElementById('fontHint');
+            var sampleBtn = document.getElementById('sampleBtn');
+            var copyBtn = document.getElementById('copyBtn');
+            var clearBtn = document.getElementById('clearBtn');
+            var toast = document.getElementById('toast');
+            var refTableBody = document.getElementById('refTableBody');
+
+            // State font input
+            var isBugisAMode = true;
+            var customFontName = null;
+            var toastTimer = null;
+
+            // Fungsi konversi BugisA (ANSI) -> Unicode
+            function convertBugisAToUnicode(text) {
+                var result = '';
+                var i = 0;
+
+                while (i < text.length) {
+                    var ch = text[i];
+
+                    // Aturan khusus e-taling ('e')
+                    if (ch === 'e') {
+                        var nextCh = (i + 1 < text.length) ? text[i + 1] : null;
+                        if (nextCh && CONSONANTS[nextCh]) {
+                            // Jika diikuti konsonan BugisA -> balik jadi konsonan + U+1A19 (ᨙ)
+                            result += CONSONANTS[nextCh] + '\u1A19';
+                            i += 2;
+                            continue;
+                        } else {
+                            // Jika berdiri sendiri di akhir kata/teks atau tidak diikuti konsonan -> ᨕᨙ
+                            result += '\u1A15\u1A19';
+                            i += 1;
+                            continue;
+                        }
+                    }
+
+                    // Konsonan BugisA
+                    if (CONSONANTS[ch]) {
+                        result += CONSONANTS[ch];
+                        i += 1;
+                        continue;
+                    }
+
+                    // Vokal & tanda baca BugisA
+                    if (VOWELS_AND_PUNCT[ch]) {
+                        result += VOWELS_AND_PUNCT[ch];
+                        i += 1;
+                        continue;
+                    }
+
+                    // Karakter lain (spasi, baris baru, angka, dll.) dibiarkan apa adanya
+                    result += ch;
+                    i += 1;
+                }
+
+                return result;
+            }
+
+            // Perbarui output
+            function updateOutput() {
+                unicodeOutput.value = convertBugisAToUnicode(ansiInput.value);
+            }
+
+            // Terapkan font pada textarea input
+            function applyInputFont() {
+                if (isBugisAMode) {
+                    var stack = customFontName
+                        ? "'" + customFontName + "', 'BugisA', 'Bugis A', 'Bugis', monospace"
+                        : "'BugisA', 'Bugis A', 'Bugis', monospace";
+                    ansiInput.classList.remove('input-font-latin');
+                    ansiInput.classList.add('input-font-bugisa');
+                    ansiInput.style.fontFamily = stack;
+                    toggleFontLabel.textContent = 'BugisA';
+                } else {
+                    ansiInput.classList.remove('input-font-bugisa');
+                    ansiInput.classList.add('input-font-latin');
+                    ansiInput.style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+                    toggleFontLabel.textContent = 'Latin ANSI';
+                }
+            }
+
+            // Tampilkan notifikasi toast singkat
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.remove('hidden');
+                if (toastTimer) {
+                    clearTimeout(toastTimer);
+                }
+                toastTimer = setTimeout(function () {
+                    toast.classList.add('hidden');
+                }, 2200);
+            }
+
+            // Render tabel referensi interaktif
+            function renderReferenceTable() {
+                var fragment = document.createDocumentFragment();
+                REFERENCE_DATA.forEach(function (item) {
+                    var tr = document.createElement('tr');
+                    tr.className = 'hover:bg-amber-50 cursor-pointer transition';
+                    tr.title = 'Klik untuk menyisipkan "' + item.bugisA + '" ke input';
+
+                    tr.innerHTML =
+                        '<td class="px-4 py-2.5">' +
+                            '<code class="inline-flex items-center justify-center min-w-[2rem] px-2 py-0.5 rounded bg-stone-100 border border-stone-200 font-bold text-sulsel-maroon">' +
+                                item.bugisA +
+                            '</code>' +
+                        '</td>' +
+                        '<td class="px-4 py-2.5 text-2xl output-font-unicode text-stone-900">' +
+                            item.unicode +
+                        '</td>' +
+                        '<td class="px-4 py-2.5 text-stone-700 font-medium">' +
+                            item.name +
+                        '</td>' +
+                        '<td class="px-4 py-2.5 text-stone-600">' +
+                            '<code class="px-2 py-0.5 rounded bg-stone-100 text-xs">' + item.msKey + '</code>' +
+                        '</td>';
+
+                    tr.addEventListener('click', function () {
+                        var start = ansiInput.selectionStart;
+                        var end = ansiInput.selectionEnd;
+                        var val = ansiInput.value;
+                        ansiInput.value = val.substring(0, start) + item.bugisA + val.substring(end);
+                        ansiInput.focus();
+                        ansiInput.selectionStart = ansiInput.selectionEnd = start + item.bugisA.length;
+                        updateOutput();
+                    });
+
+                    fragment.appendChild(tr);
+                });
+                refTableBody.appendChild(fragment);
+            }
+
+            // Event: ketik real-time
+            ansiInput.addEventListener('input', updateOutput);
+
+            // Event: toggle mode font input
+            toggleFontBtn.addEventListener('click', function () {
+                isBugisAMode = !isBugisAMode;
+                applyInputFont();
+            });
+
+            // Event: muat font lokal via FontFace API
+            fontFileInput.addEventListener('change', async function (event) {
+                var file = event.target.files && event.target.files[0];
+                if (!file) {
+                    return;
+                }
+                try {
+                    var buffer = await file.arrayBuffer();
+                    var family = 'CustomBugisA_' + Date.now();
+                    var fontFace = new FontFace(family, buffer);
+                    var loaded = await fontFace.load();
+                    document.fonts.add(loaded);
+
+                    customFontName = family;
+                    isBugisAMode = true;
+                    applyInputFont();
+
+                    fontStatusBadge.textContent = 'Font: ' + file.name;
+                    fontStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200';
+                    fontHint.textContent = 'Font "' + file.name + '" berhasil dimuat dan diterapkan ke kolom input.';
+                    showToast('Font berhasil dimuat!');
+                } catch (err) {
+                    fontStatusBadge.textContent = 'Font: Gagal memuat';
+                    fontStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-200';
+                    fontHint.textContent = 'Gagal memuat file font. Pastikan file berformat .ttf, .otf, .woff, atau .woff2 yang valid.';
+                    showToast('Gagal memuat file font.');
+                }
+            });
+
+            // Event: contoh teks
+            sampleBtn.addEventListener('click', function () {
+                ansiInput.value = 'poel pole ek eN eR. G K C P w E';
+                updateOutput();
+                ansiInput.focus();
+            });
+
+            // Event: salin hasil (menggunakan execCommand agar aman di semua iframe/browser)
+            copyBtn.addEventListener('click', function () {
+                if (!unicodeOutput.value) {
+                    showToast('Belum ada hasil untuk disalin.');
+                    return;
+                }
+                unicodeOutput.select();
+                unicodeOutput.setSelectionRange(0, unicodeOutput.value.length);
+                try {
+                    document.execCommand('copy');
+                    showToast('Hasil Unicode berhasil disalin!');
+                } catch (err) {
+                    showToast('Gagal menyalin teks.');
+                }
+            });
+
+            // Event: hapus
+            clearBtn.addEventListener('click', function () {
+                ansiInput.value = '';
+                updateOutput();
+                ansiInput.focus();
+            });
+
+            // Inisialisasi
+            renderReferenceTable();
+            applyInputFont();
+            updateOutput();
+        })();
+    </script>
+</body>
+</html>
