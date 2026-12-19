@@ -4,7 +4,7 @@ Alat web ringan berbasis satu file HTML untuk mengonversi teks Aksara Lontara be
 
 ## Demo Langsung
 Buka aplikasi di sini:  
-`https://USERNAME-ANDA.github.io/lontara-bugisa-converter/`
+`https://rdwnnr.github.io/lontara-bugisa-converter/`
 
 ## Latar Belakang
 Font lama seperti **BugisA (ANSI)** menggunakan prinsip pengetikan *visual*—vokal *e-taling* (`e`) diketik sebelum konsonan karena tampil di sebelah kiri. Sebaliknya, standar **Unicode** menggunakan urutan *fonetik* (konsonan dulu baru vokal), sehingga teks lama sering rusak atau menjadi abjad acak jika disalin ke aplikasi modern, mesin pencari, atau Wikipedia.
